@@ -2,6 +2,7 @@
 
 from odoo import fields, models, api
 
+UNIT_NAMES = ('units', 'unit', 'pcs', 'pc')
 
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
@@ -11,6 +12,39 @@ class AccountMoveLine(models.Model):
         compute='_compute_sr_no',
         store=False
     )
+
+    is_carton_uom = fields.Boolean(
+        compute='_compute_is_carton_uom',
+        store=False,
+    )
+
+    unit_price = fields.Float(
+        string='Unit Price',
+        compute='_compute_unit_price',
+        store=False,
+    )
+
+    carton_price = fields.Float(
+        string='Carton Price',
+        related='price_unit',
+        store=False,
+    )
+
+    @api.depends('product_uom_id', 'product_uom_id.name')
+    def _compute_is_carton_uom(self):
+        for line in self:
+            uom_name = (
+                    line.product_uom_id.with_context(lang='en_US').name or ''
+            ).strip().lower()
+
+            line.is_carton_uom = bool(
+                line.product_uom_id and uom_name not in UNIT_NAMES
+            )
+
+    @api.depends('product_id', 'product_id.list_price')
+    def _compute_unit_price(self):
+        for line in self:
+            line.unit_price = line.product_id.list_price or 0.0
 
     @api.depends(
         'move_id.invoice_line_ids.sequence',

@@ -18,7 +18,10 @@
 
     "data": [
         'views/sale_order_line_views.xml',
-        'views/account_move_views.xml'
+        'views/account_move_views.xml',
+        'views/product_template_views.xml',
+        'views/product_product_views.xml',
+        'views/product_stock_report_views.xml',
     ],
 
 }

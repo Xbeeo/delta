@@ -19,6 +19,29 @@ class AccountMove(models.Model):
         store=True,
     )
 
+    has_carton_line = fields.Boolean(
+        compute='_compute_has_carton_line',
+        store=False,
+    )
+
+    @api.depends('invoice_line_ids.product_uom_id')
+    def _compute_has_carton_line(self):
+        for order in self:
+            order.has_carton_line = any(order.invoice_line_ids.mapped('is_carton_uom'))
+
+    has_unit_line = fields.Boolean(
+        compute='_compute_has_unit_line',
+        store=False,
+    )
+
+    @api.depends('invoice_line_ids.product_uom_id')
+    def _compute_has_unit_line(self):
+        for order in self:
+            order.has_unit_line = any(
+                line.product_uom_id and not line.is_carton_uom
+                for line in order.invoice_line_ids
+            )
+
     @api.depends(
         'invoice_line_ids.display_type',
         'invoice_line_ids.quantity',

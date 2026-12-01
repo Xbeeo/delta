@@ -1,6 +1,6 @@
 import re
 
-from odoo import models
+from odoo import api, fields, models
 
 CODE_MARKER = re.compile(r'\t--(.+?)--')
 
@@ -23,6 +23,35 @@ class ProductTemplate(models.Model):
             self, lambda recs: super(ProductTemplate, recs)._compute_display_name()
         )
 
+    qty_on_carton = fields.Float(
+        string='Quantity On Carton',
+        compute='_compute_qty_on_carton',
+        digits=(16, 2),
+    )
+    carton_uom_name = fields.Char(
+        compute='_compute_qty_on_carton',
+    )
+
+    @api.depends('qty_available', 'uom_id', 'uom_ids')
+    def _compute_qty_on_carton(self):
+        for product in self:
+            qty = 0.0
+            name = False
+            packagings = product.uom_ids - product.uom_id
+            if packagings:
+                carton = min(
+                    packagings,
+                    key=lambda p: product.uom_id._compute_quantity(
+                        1.0, p, round=False
+                    ),
+                )
+                qty = product.uom_id._compute_quantity(
+                    product.qty_available, carton, round=False
+                )
+                name = carton.name
+            product.qty_on_carton = qty
+            product.carton_uom_name = name
+
 
 class ProductProduct(models.Model):
     _inherit = 'product.product'
@@ -31,3 +60,34 @@ class ProductProduct(models.Model):
         _name_first_display_name(
             self, lambda recs: super(ProductProduct, recs)._compute_display_name()
         )
+
+    qty_on_carton = fields.Float(
+        string='Quantity On Carton',
+        compute='_compute_qty_on_carton',
+        digits=(16, 2),
+    )
+    carton_uom_name = fields.Char(
+        compute='_compute_qty_on_carton',
+    )
+
+    @api.depends('qty_available', 'uom_id', 'uom_ids')
+    def _compute_qty_on_carton(self):
+        for product in self:
+            qty = 0.0
+            name = False
+            packagings = product.uom_ids - product.uom_id
+
+            if packagings:
+                carton = min(
+                    packagings,
+                    key=lambda p: product.uom_id._compute_quantity(
+                        1.0, p, round=False
+                    ),
+                )
+                qty = product.uom_id._compute_quantity(
+                    product.qty_available, carton, round=False
+                )
+                name = carton.name
+
+            product.qty_on_carton = qty
+            product.carton_uom_name = name

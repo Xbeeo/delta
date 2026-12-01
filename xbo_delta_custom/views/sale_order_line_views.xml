@@ -8,6 +8,38 @@
                 <field name="sr_no"/>
             </xpath>
 
+            <xpath expr="//field[@name='order_line']" position="before">
+                <field name="has_carton_line" invisible="1"/>
+                <field name="has_unit_line" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']"
+                   position="replace">
+
+                <!-- Normal Unit Price -->
+                <field name="price_unit"
+                       string="Unit Price"
+                       invisible="is_carton_uom"
+                       column_invisible="parent.has_carton_line and not parent.has_unit_line"/>
+
+                <!-- Carton Unit Price -->
+                <field name="unit_price"
+                       string="Unit Price"
+                       invisible="not is_carton_uom"
+                       column_invisible="not parent.has_carton_line"/>
+
+                <!-- Carton Price -->
+                <field name="carton_price"
+                       string="Carton Price"
+                       invisible="not is_carton_uom"
+                       column_invisible="not parent.has_carton_line"/>
+
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/list" position="inside">
+                <field name="is_carton_uom" column_invisible="True"/>
+            </xpath>
+
             <xpath expr="//field[@name='tax_totals']" position="before">
                 <group class="oe_subtotal_footer">
                     <field name="total_pcs"

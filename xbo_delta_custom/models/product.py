@@ -2,17 +2,22 @@ import re
 
 from odoo import api, fields, models
 
+# Matches the hidden marker Odoo puts before the default code, e.g. "\t--3443--"
 CODE_MARKER = re.compile(r'\t--(.+?)--')
 
 def _name_first_display_name(records, compute_super):
     ctx = records.env.context
+    # If the code is already hidden by context, or we are inside our own call, use the standard name
     if ctx.get('formatted_display_name') or not ctx.get('display_default_code', True):
         return compute_super(records)
+    # Compute the name with the code marker included, so we can find and remove it
     formatted = records.with_context(formatted_display_name=True)
     compute_super(formatted)
     for record, formatted_record in zip(records, formatted):
         value = formatted_record.display_name
-        record.display_name = CODE_MARKER.sub(r' [\1]', value) if value else value
+        # Remove the code marker completely, so only the product name remains
+        # (before it was replaced with ' [code]'), then trim leftover spaces
+        record.display_name = CODE_MARKER.sub('', value).strip() if value else value
 
 
 class ProductTemplate(models.Model):

@@ -235,7 +235,7 @@
                                         <t t-set="uom_name" t-value="(line.product_uom_id.name or '').strip().lower()"/>
                                         <t t-set="is_piece_uom" t-value="uom_name in ('units', 'unit', 'pcs', 'pc')"/>
                                         <div name="div_product_quantity" class="text-nowrap">
-                                            <span t-field="line.product_uom_id"/>
+<!--                                            <span t-field="line.product_uom_id"/>-->
                                             (
                                             <span t-out="'%g' % line.product_uom_qty"/>
                                             <t t-if="not is_piece_uom">cartons</t>)

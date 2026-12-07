@@ -206,6 +206,9 @@
                                     <th name="th_description" class="text-start">
                                         <span>Description</span>
                                     </th>
+                                    <th name="th_pcs_qty" class="text-end text-nowrap">
+                                        Pcs
+                                    </th>
                                     <th name="th_priceunit"
                                         t-attf-class="text-end text-nowrap {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
                                         <span>Unit Price</span>
@@ -280,11 +283,17 @@
                                                     <t t-set="is_piece_uom"
                                                        t-value="uom_name in ('units', 'unit', 'pcs', 'pc')"/>
                                                     <div name="div_product_quantity" class="text-nowrap">
-<!--                                                        <span t-field="line.product_uom_id"/>-->
-                                                        (
-                                                        <span t-out="'%g' % line.quantity"/>
-                                                        <t t-if="not is_piece_uom">cartons</t>)
+                                                        <!--                                                        <span t-field="line.product_uom_id"/>-->
+                                                        <t t-if="line.is_carton_uom">
+                                                            (
+                                                            <span t-out="'%g' % line.quantity"/>
+                                                            cartons
+                                                            )
+                                                        </t>
                                                     </div>
+                                                </td>
+                                                <td name="td_product_pcs_qty" class="text-end text-nowrap">
+                                                    <span t-out="'%g' % line.pcs_qty"/>
                                                 </td>
                                                 <td name="td_price_unit"
                                                     t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">

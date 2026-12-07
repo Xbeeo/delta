@@ -30,6 +30,26 @@ class AccountMoveLine(models.Model):
         store=False,
     )
 
+    pcs_qty = fields.Float(
+        string='Pcs',
+        compute='_compute_pcs_qty',
+        store=False,
+    )
+
+    @api.depends(
+        'quantity',
+        'product_uom_id',
+        'product_uom_id.relative_factor',
+    )
+    def _compute_pcs_qty(self):
+        for line in self:
+            if not line.product_uom_id:
+                line.pcs_qty = 0.0
+                continue
+
+            factor = line.product_uom_id.relative_factor or 0.0
+            line.pcs_qty = line.quantity * factor
+
     @api.depends('product_uom_id', 'product_uom_id.name')
     def _compute_is_carton_uom(self):
         for line in self:

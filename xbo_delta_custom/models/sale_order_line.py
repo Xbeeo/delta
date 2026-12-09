@@ -59,10 +59,24 @@ class SaleOrderLine(models.Model):
                 line.product_uom_id and uom_name not in UNIT_NAMES
             )
 
-    @api.depends('product_id', 'product_id.list_price')
+    @api.depends(
+        'product_id',
+        'order_id.pricelist_id',
+        'order_id.partner_id',
+        'order_id.date_order',
+        'product_uom_id',
+    )
     def _compute_unit_price(self):
         for line in self:
-            line.unit_price = line.product_id.list_price or 0.0
+            if line.product_id and line.order_id.pricelist_id:
+                line.unit_price = line.order_id.pricelist_id._get_product_price(
+                    line.product_id,
+                    1.0,
+                    uom=line.product_id.uom_id,
+                    date=line.order_id.date_order,
+                )
+            else:
+                line.unit_price = line.product_id.list_price or 0.0
 
     @api.depends('order_id.order_line')
     def _compute_sr_no(self):

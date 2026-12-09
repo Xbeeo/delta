@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import fields, models, api
+from odoo.orm.decorators import readonly
 
 UNIT_NAMES = ('units', 'unit', 'pcs', 'pc')
 
@@ -19,9 +20,7 @@ class AccountMoveLine(models.Model):
     )
 
     unit_price = fields.Float(
-        string='Unit Price',
-        compute='_compute_unit_price',
-        store=False,
+        string='Unit Price',readonly=True,
     )
 
     carton_price = fields.Float(
@@ -61,10 +60,7 @@ class AccountMoveLine(models.Model):
                 line.product_uom_id and uom_name not in UNIT_NAMES
             )
 
-    @api.depends('product_id', 'product_id.list_price')
-    def _compute_unit_price(self):
-        for line in self:
-            line.unit_price = line.product_id.list_price or 0.0
+
 
     @api.depends(
         'move_id.invoice_line_ids.sequence',

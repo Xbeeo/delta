@@ -87,3 +87,9 @@ class SaleOrderLine(models.Model):
                 sr += 1
 
 
+    def _prepare_invoice_line(self, **optional_values):
+        res = super()._prepare_invoice_line(**optional_values)
+        res.update({
+            'unit_price': self.unit_price or 0.0,
+        })
+        return res

@@ -14,6 +14,14 @@ class AccountMoveLine(models.Model):
         store=False
     )
 
+    product_categ_id = fields.Many2one(
+        comodel_name='product.category',
+        string='Product Category',
+        related='product_id.categ_id',
+        store=True,
+        readonly=True,
+    )
+
     is_carton_uom = fields.Boolean(
         compute='_compute_is_carton_uom',
         store=False,

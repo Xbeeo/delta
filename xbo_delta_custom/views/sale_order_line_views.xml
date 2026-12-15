@@ -13,6 +13,11 @@
                 <field name="has_unit_line" invisible="1"/>
             </xpath>
 
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']"
+                   position="after">
+                <field name="product_categ_id"/>
+            </xpath>
+
             <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']"
                    position="replace">
 

@@ -7,7 +7,7 @@
             <field name="inherit_id" ref="stock.product_product_stock_tree"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='qty_available']" position="after">
-                    <field name="qty_on_carton"/>
+                    <field name="qty_on_carton" sum="Total Carton"/>
                     <field name="carton_uom_name"/>
                 </xpath>
 

@@ -206,6 +206,7 @@
                                     <th name="th_description" class="text-start">
                                         <span>Description</span>
                                     </th>
+                                    <th name="th_product_catg" class="text-start">Category</th>
                                     <th name="th_pcs_qty" class="text-end text-nowrap">
                                         Pcs
                                     </th>
@@ -291,6 +292,9 @@
                                                             )
                                                         </t>
                                                     </div>
+                                                </td>
+                                                <td name="td_product_categ_id" class="text-start">
+                                                    <span t-field="line.product_categ_id"/>
                                                 </td>
                                                 <td name="td_product_pcs_qty" class="text-end text-nowrap">
                                                     <span t-out="'%g' % line.pcs_qty"/>
